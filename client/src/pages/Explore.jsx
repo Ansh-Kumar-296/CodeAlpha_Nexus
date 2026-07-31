@@ -24,25 +24,20 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 
-const SERVER_URL = "http://localhost:5000";
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
 
 function Explore() {
   const { user } = useAuth();
 
-  const [users, setUsers] =
-    useState([]);
-
-  const [query, setQuery] =
-    useState("");
-
+  const [users, setUsers] = useState([]);
+  const [query, setQuery] = useState("");
   const [loading, setLoading] =
     useState(true);
-
   const [actionUserId, setActionUserId] =
     useState("");
-
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
   const currentUserId =
     user?._id || user?.id;
@@ -82,8 +77,7 @@ function Explore() {
       loadUsers();
     }, 400);
 
-    return () =>
-      clearTimeout(timer);
+    return () => clearTimeout(timer);
   }, [query]);
 
   const handleFollow = async (
@@ -174,12 +168,13 @@ function Explore() {
                 aria-label="Search users"
               />
 
-              {loading && query.trim() && (
-                <LoaderCircle
-                  size={18}
-                  className="spin"
-                />
-              )}
+              {loading &&
+                query.trim() && (
+                  <LoaderCircle
+                    size={18}
+                    className="spin"
+                  />
+                )}
             </div>
           </div>
         </section>
@@ -239,9 +234,7 @@ function Explore() {
                 <Search size={29} />
               </div>
 
-              <span>
-                No results
-              </span>
+              <span>No results</span>
 
               <h2>
                 Nothing matched your

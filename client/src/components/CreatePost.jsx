@@ -15,95 +15,61 @@ import {
 import { createPost } from "../api/postApi";
 import { useAuth } from "../context/AuthContext";
 
-function CreatePost({
-  onPostCreated,
-}) {
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
+
+function CreatePost({ onPostCreated }) {
   const { user } = useAuth();
 
-  const fileInputRef =
-    useRef(null);
+  const fileInputRef = useRef(null);
 
-  const [content, setContent] =
-    useState("");
+  const [content, setContent] = useState("");
+  const [image, setImage] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const [image, setImage] =
-    useState(null);
-
-  const [preview, setPreview] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const [error, setError] =
-    useState("");
-
-  const profileImageUrl =
-    user?.profileImage
-      ? `http://localhost:5000${user.profileImage}`
-      : "";
+  const profileImageUrl = user?.profileImage
+    ? `${SERVER_URL}${user.profileImage}`
+    : "";
 
   useEffect(() => {
     return () => {
-      if (
-        preview &&
-        preview.startsWith("blob:")
-      ) {
+      if (preview && preview.startsWith("blob:")) {
         URL.revokeObjectURL(preview);
       }
     };
   }, [preview]);
 
   const handleImageChange = (event) => {
-    const file =
-      event.target.files?.[0];
+    const file = event.target.files?.[0];
 
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
-    if (
-      !file.type.startsWith("image/")
-    ) {
-      setError(
-        "Please select a valid image file."
-      );
-
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
       event.target.value = "";
       return;
     }
 
-    if (
-      file.size >
-      5 * 1024 * 1024
-    ) {
-      setError(
-        "Image must be less than 5 MB."
-      );
-
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be less than 5 MB.");
       event.target.value = "";
       return;
     }
 
-    if (
-      preview &&
-      preview.startsWith("blob:")
-    ) {
+    if (preview && preview.startsWith("blob:")) {
       URL.revokeObjectURL(preview);
     }
 
     setError("");
     setImage(file);
-    setPreview(
-      URL.createObjectURL(file)
-    );
+    setPreview(URL.createObjectURL(file));
   };
 
   const removeImage = () => {
-    if (
-      preview &&
-      preview.startsWith("blob:")
-    ) {
+    if (preview && preview.startsWith("blob:")) {
       URL.revokeObjectURL(preview);
     }
 
@@ -115,35 +81,19 @@ function CreatePost({
     }
   };
 
-  const handleSubmit = async (
-    event
-  ) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (
-      !content.trim() &&
-      !image
-    ) {
-      setError(
-        "Write something or add a photo."
-      );
-
+    if (!content.trim() && !image) {
+      setError("Write something or add a photo.");
       return;
     }
 
-    const formData =
-      new FormData();
-
-    formData.append(
-      "content",
-      content.trim()
-    );
+    const formData = new FormData();
+    formData.append("content", content.trim());
 
     if (image) {
-      formData.append(
-        "image",
-        image
-      );
+      formData.append("image", image);
     }
 
     try {
@@ -180,20 +130,13 @@ function CreatePost({
           />
         ) : (
           <div className="create-post-avatar-placeholder">
-            {user?.name
-              ?.charAt(0)
-              .toUpperCase() || "U"}
+            {user?.name?.charAt(0).toUpperCase() || "U"}
           </div>
         )}
 
         <div>
-          <strong>
-            {user?.name || "User"}
-          </strong>
-
-          <span>
-            @{user?.username || "user"}
-          </span>
+          <strong>{user?.name || "User"}</strong>
+          <span>@{user?.username || "user"}</span>
         </div>
       </div>
 
@@ -204,9 +147,7 @@ function CreatePost({
           placeholder="Share something with your Nexus..."
           value={content}
           onChange={(event) => {
-            setContent(
-              event.target.value
-            );
+            setContent(event.target.value);
 
             if (error) {
               setError("");
@@ -254,7 +195,6 @@ function CreatePost({
           }
         >
           <ImagePlus size={20} />
-
           <span>Add photo</span>
         </button>
 
@@ -271,8 +211,7 @@ function CreatePost({
           className="submit-post-btn"
           disabled={
             loading ||
-            (!content.trim() &&
-              !image)
+            (!content.trim() && !image)
           }
         >
           {loading ? (
@@ -281,13 +220,11 @@ function CreatePost({
                 size={18}
                 className="spin"
               />
-
               <span>Posting...</span>
             </>
           ) : (
             <>
               <Send size={18} />
-
               <span>Share post</span>
             </>
           )}

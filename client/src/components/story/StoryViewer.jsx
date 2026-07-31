@@ -18,7 +18,9 @@ import {
   viewStory,
 } from "../../api/storyApi";
 
-const API_URL = "http://localhost:5000";
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
 const STORY_DURATION = 5000;
 
 const StoryViewer = ({
@@ -63,13 +65,13 @@ const StoryViewer = ({
     storyUser?._id?.toString() ===
     currentUserId?.toString();
 
-  const storyImage = activeStory?.image
-    ? `${API_URL}${activeStory.image}`
-    : "";
+ const storyImage = activeStory?.image
+  ? `${SERVER_URL}${activeStory.image}`
+  : "";
 
-  const profileImage = storyUser?.profileImage
-    ? `${API_URL}${storyUser.profileImage}`
-    : "";
+const profileImage = storyUser?.profileImage
+  ? `${SERVER_URL}${storyUser.profileImage}`
+  : "";
 
   const displayName =
     storyUser?.username ||

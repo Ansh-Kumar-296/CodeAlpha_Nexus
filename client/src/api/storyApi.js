@@ -1,7 +1,9 @@
 import axios from "axios";
 
-const API =
-  "http://localhost:5000/api/stories";
+const API = `${
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api"
+}/stories`;
 
 const getToken = () =>
   localStorage.getItem("token");
@@ -44,8 +46,7 @@ export const uploadStory = async (
     {
       headers: {
         Authorization: `Bearer ${getToken()}`,
-        "Content-Type":
-          "multipart/form-data",
+        "Content-Type": "multipart/form-data",
       },
     }
   );

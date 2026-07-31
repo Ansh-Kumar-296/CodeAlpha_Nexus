@@ -18,7 +18,9 @@ import { getPostsByUser } from "../api/postApi";
 
 import "../components/profile/profile.css";
 
-const SERVER_URL = "http://localhost:5000";
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
 
 function Profile() {
   const [profile, setProfile] =

@@ -5,14 +5,17 @@ import {
   UserRoundPen,
 } from "lucide-react";
 
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
+
 function ProfileHeader({
   user,
   postCount = 0,
   onEdit,
 }) {
   const handleShare = async () => {
-    const profileUrl =
-      window.location.href;
+    const profileUrl = window.location.href;
 
     try {
       if (navigator.share) {
@@ -45,10 +48,7 @@ function ProfileHeader({
 
         <div className="profile-cover-brand">
           <Sparkles size={15} />
-
-          <span>
-            Nexus profile
-          </span>
+          <span>Nexus profile</span>
         </div>
 
         <div className="profile-cover-overlay" />
@@ -60,8 +60,8 @@ function ProfileHeader({
             {user?.profileImage ? (
               <img
                 className="profile-main-avatar"
-                src={`http://localhost:5000${user.profileImage}`}
-                alt={user.name}
+                src={`${SERVER_URL}${user.profileImage}`}
+                alt={user.name || "User"}
               />
             ) : (
               <div className="profile-main-placeholder">
@@ -88,8 +88,7 @@ function ProfileHeader({
           </span>
 
           <h1>
-            {user?.name ||
-              "Nexus User"}
+            {user?.name || "Nexus User"}
           </h1>
 
           <p className="profile-handle">
@@ -110,19 +109,15 @@ function ProfileHeader({
 
           <div className="profile-stat-item">
             <strong>
-              {user?.followers?.length ||
-                0}
+              {user?.followers?.length || 0}
             </strong>
-
             <span>Followers</span>
           </div>
 
           <div className="profile-stat-item">
             <strong>
-              {user?.following?.length ||
-                0}
+              {user?.following?.length || 0}
             </strong>
-
             <span>Following</span>
           </div>
         </div>

@@ -17,6 +17,10 @@ import {
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
+
 function Navbar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -39,9 +43,10 @@ function Navbar() {
       ? "nav-link active"
       : "nav-link";
 
-  const profileImageUrl = user?.profileImage
-    ? `http://localhost:5000${user.profileImage}`
-    : "";
+  const profileImageUrl =
+    user?.profileImage
+      ? `${SERVER_URL}${user.profileImage}`
+      : "";
 
   return (
     <nav className="navbar">
@@ -142,7 +147,9 @@ function Navbar() {
           type="button"
           className="menu-button"
           onClick={() =>
-            setMenuOpen((previous) => !previous)
+            setMenuOpen(
+              (previous) => !previous
+            )
           }
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}

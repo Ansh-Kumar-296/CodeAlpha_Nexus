@@ -1,7 +1,8 @@
 import React from "react";
 
-const API_URL = "http://localhost:5000";
-
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
 const StoryCard = ({
   group,
   currentUserId,
@@ -28,8 +29,8 @@ const StoryCard = ({
   });
 
   const profileImage = storyUser.profileImage
-    ? `${API_URL}${storyUser.profileImage}`
-    : "";
+  ? `${SERVER_URL}${storyUser.profileImage}`
+  : "";
 
   const displayName =
     storyUser.username ||

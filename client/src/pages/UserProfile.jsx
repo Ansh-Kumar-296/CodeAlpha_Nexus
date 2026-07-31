@@ -27,6 +27,10 @@ import {
 
 import { useAuth } from "../context/AuthContext";
 
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
+
 function UserProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -35,17 +39,24 @@ function UserProfile() {
   const [profile, setProfile] =
     useState(null);
 
-  const [posts, setPosts] = useState([]);
+  const [posts, setPosts] =
+    useState([]);
+
   const [loading, setLoading] =
     useState(true);
 
-  const [actionLoading, setActionLoading] =
-    useState(false);
+  const [
+    actionLoading,
+    setActionLoading,
+  ] = useState(false);
 
-  const [workingPostId, setWorkingPostId] =
+  const [
+    workingPostId,
+    setWorkingPostId,
+  ] = useState("");
+
+  const [error, setError] =
     useState("");
-
-  const [error, setError] = useState("");
 
   const currentUserId =
     user?._id || user?.id;
@@ -55,22 +66,27 @@ function UserProfile() {
       setLoading(true);
       setError("");
 
-      const [profileData, postsData] =
-        await Promise.all([
-          getUserById(id),
-          getPostsByUser(id),
-        ]);
+      const [
+        profileData,
+        postsData,
+      ] = await Promise.all([
+        getUserById(id),
+        getPostsByUser(id),
+      ]);
 
       setProfile(
-        profileData.user || profileData
+        profileData.user ||
+          profileData
       );
 
       setPosts(
-        postsData.posts || postsData
+        postsData.posts ||
+          postsData
       );
     } catch (requestError) {
       setError(
-        requestError.response?.data?.message ||
+        requestError.response?.data
+          ?.message ||
           "Unable to load profile"
       );
     } finally {
@@ -97,26 +113,32 @@ function UserProfile() {
     profile?._id?.toString() ===
     currentUserId?.toString();
 
-  const handleFollow = async () => {
-    try {
-      setActionLoading(true);
+  const handleFollow =
+    async () => {
+      try {
+        setActionLoading(true);
 
-      if (isFollowing) {
-        await unfollowUser(profile._id);
-      } else {
-        await followUser(profile._id);
+        if (isFollowing) {
+          await unfollowUser(
+            profile._id
+          );
+        } else {
+          await followUser(
+            profile._id
+          );
+        }
+
+        await loadProfile();
+      } catch (requestError) {
+        alert(
+          requestError.response
+            ?.data?.message ||
+            "Unable to update follow status"
+        );
+      } finally {
+        setActionLoading(false);
       }
-
-      await loadProfile();
-    } catch (requestError) {
-      alert(
-        requestError.response?.data?.message ||
-          "Unable to update follow status"
-      );
-    } finally {
-      setActionLoading(false);
-    }
-  };
+    };
 
   const handleMessage = () => {
     navigate("/messages", {
@@ -124,43 +146,56 @@ function UserProfile() {
         selectedUser: {
           _id: profile._id,
           name: profile.name,
-          username: profile.username,
+          username:
+            profile.username,
           profileImage:
-            profile.profileImage || "",
+            profile.profileImage ||
+            "",
         },
       },
     });
   };
 
-  const handleLike = async (post) => {
+  const handleLike = async (
+    post
+  ) => {
     try {
-      setWorkingPostId(post._id);
-
-      const liked = post.likes?.some(
-        (userId) =>
-          (
-            userId?._id ||
-            userId?.id ||
-            userId
-          )?.toString() ===
-          currentUserId?.toString()
+      setWorkingPostId(
+        post._id
       );
 
+      const liked =
+        post.likes?.some(
+          (userId) =>
+            (
+              userId?._id ||
+              userId?.id ||
+              userId
+            )?.toString() ===
+            currentUserId?.toString()
+        );
+
       if (liked) {
-        await unlikePost(post._id);
+        await unlikePost(
+          post._id
+        );
       } else {
-        await likePost(post._id);
+        await likePost(
+          post._id
+        );
       }
 
       const updatedPosts =
         await getPostsByUser(id);
 
       setPosts(
-        updatedPosts.posts || updatedPosts
+        updatedPosts.posts ||
+          updatedPosts
       );
     } catch (requestError) {
       alert(
-        requestError.response?.data?.message ||
+        requestError.response?.data
+          ?.message ||
           "Unable to update like"
       );
     } finally {
@@ -194,8 +229,10 @@ function UserProfile() {
                   {profile.profileImage ? (
                     <img
                       className="public-profile-avatar"
-                      src={`http://localhost:5000${profile.profileImage}`}
-                      alt={profile.name}
+                      src={`${SERVER_URL}${profile.profileImage}`}
+                      alt={
+                        profile.name
+                      }
                     />
                   ) : (
                     <div className="public-profile-placeholder">
@@ -206,7 +243,9 @@ function UserProfile() {
                   )}
                 </div>
 
-                <h1>{profile.name}</h1>
+                <h1>
+                  {profile.name}
+                </h1>
 
                 <p className="public-profile-username">
                   @{profile.username}
@@ -223,7 +262,10 @@ function UserProfile() {
                       {profile.followers
                         ?.length || 0}
                     </strong>
-                    <span>Followers</span>
+
+                    <span>
+                      Followers
+                    </span>
                   </div>
 
                   <div>
@@ -231,14 +273,20 @@ function UserProfile() {
                       {profile.following
                         ?.length || 0}
                     </strong>
-                    <span>Following</span>
+
+                    <span>
+                      Following
+                    </span>
                   </div>
 
                   <div>
                     <strong>
                       {posts.length}
                     </strong>
-                    <span>Posts</span>
+
+                    <span>
+                      Posts
+                    </span>
                   </div>
                 </div>
 
@@ -251,13 +299,21 @@ function UserProfile() {
                           ? "public-profile-unfollow"
                           : "public-profile-follow"
                       }
-                      onClick={handleFollow}
-                      disabled={actionLoading}
+                      onClick={
+                        handleFollow
+                      }
+                      disabled={
+                        actionLoading
+                      }
                     >
                       {isFollowing ? (
-                        <UserMinus size={19} />
+                        <UserMinus
+                          size={19}
+                        />
                       ) : (
-                        <UserPlus size={19} />
+                        <UserPlus
+                          size={19}
+                        />
                       )}
 
                       {actionLoading
@@ -270,121 +326,152 @@ function UserProfile() {
                     <button
                       type="button"
                       className="public-profile-message-button"
-                      onClick={handleMessage}
+                      onClick={
+                        handleMessage
+                      }
                     >
-                      <MessageCircle size={19} />
+                      <MessageCircle
+                        size={19}
+                      />
+
                       Message
                     </button>
                   </div>
                 ) : (
                   <p className="own-profile-label">
-                    This is your profile
+                    This is your
+                    profile
                   </p>
                 )}
               </section>
 
               <section className="profile-posts-section">
                 <h2>
-                  {profile.name}&apos;s Posts
+                  {profile.name}
+                  &apos;s Posts
                 </h2>
 
                 {posts.length === 0 ? (
                   <div className="profile-posts-empty">
-                    No posts created yet.
+                    No posts created
+                    yet.
                   </div>
                 ) : (
                   <div className="profile-posts-list">
-                    {posts.map((post) => {
-                      const liked =
-                        post.likes?.some(
-                          (userId) =>
+                    {posts.map(
+                      (post) => {
+                        const liked =
+                          post.likes?.some(
                             (
-                              userId?._id ||
-                              userId?.id ||
                               userId
-                            )?.toString() ===
-                            currentUserId?.toString()
-                        );
+                            ) =>
+                              (
+                                userId?._id ||
+                                userId?.id ||
+                                userId
+                              )?.toString() ===
+                              currentUserId?.toString()
+                          );
 
-                      return (
-                        <article
-                          className="post-card"
-                          key={post._id}
-                        >
-                          <div className="post-header">
-                            <div className="post-user">
-                              {profile.profileImage ? (
-                                <img
-                                  className="post-avatar"
-                                  src={`http://localhost:5000${profile.profileImage}`}
-                                  alt={profile.name}
-                                />
-                              ) : (
-                                <div className="post-avatar-placeholder">
-                                  {profile.name
-                                    ?.charAt(0)
-                                    .toUpperCase()}
+                        return (
+                          <article
+                            className="post-card"
+                            key={
+                              post._id
+                            }
+                          >
+                            <div className="post-header">
+                              <div className="post-user">
+                                {profile.profileImage ? (
+                                  <img
+                                    className="post-avatar"
+                                    src={`${SERVER_URL}${profile.profileImage}`}
+                                    alt={
+                                      profile.name
+                                    }
+                                  />
+                                ) : (
+                                  <div className="post-avatar-placeholder">
+                                    {profile.name
+                                      ?.charAt(
+                                        0
+                                      )
+                                      .toUpperCase()}
+                                  </div>
+                                )}
+
+                                <div>
+                                  <h3>
+                                    {
+                                      profile.name
+                                    }
+                                  </h3>
+
+                                  <p className="post-username">
+                                    @
+                                    {
+                                      profile.username
+                                    }
+                                  </p>
                                 </div>
-                              )}
-
-                              <div>
-                                <h3>
-                                  {profile.name}
-                                </h3>
-
-                                <p className="post-username">
-                                  @{profile.username}
-                                </p>
                               </div>
                             </div>
-                          </div>
 
-                          {post.content && (
-                            <p className="post-content">
-                              {post.content}
-                            </p>
-                          )}
-
-                          {post.image && (
-                            <img
-                              className="post-image"
-                              src={`http://localhost:5000${post.image}`}
-                              alt="Post"
-                            />
-                          )}
-
-                          <div className="post-actions">
-                            <button
-                              type="button"
-                              className={
-                                liked
-                                  ? "like-button liked"
-                                  : "like-button"
-                              }
-                              onClick={() =>
-                                handleLike(post)
-                              }
-                              disabled={
-                                workingPostId ===
-                                post._id
-                              }
-                            >
-                              <Heart
-                                size={20}
-                                fill={
-                                  liked
-                                    ? "currentColor"
-                                    : "none"
+                            {post.content && (
+                              <p className="post-content">
+                                {
+                                  post.content
                                 }
-                              />
+                              </p>
+                            )}
 
-                              {post.likes?.length ||
-                                0}
-                            </button>
-                          </div>
-                        </article>
-                      );
-                    })}
+                            {post.image && (
+                              <img
+                                className="post-image"
+                                src={`${SERVER_URL}${post.image}`}
+                                alt="Post"
+                              />
+                            )}
+
+                            <div className="post-actions">
+                              <button
+                                type="button"
+                                className={
+                                  liked
+                                    ? "like-button liked"
+                                    : "like-button"
+                                }
+                                onClick={() =>
+                                  handleLike(
+                                    post
+                                  )
+                                }
+                                disabled={
+                                  workingPostId ===
+                                  post._id
+                                }
+                              >
+                                <Heart
+                                  size={
+                                    20
+                                  }
+                                  fill={
+                                    liked
+                                      ? "currentColor"
+                                      : "none"
+                                  }
+                                />
+
+                                {post
+                                  .likes
+                                  ?.length ||
+                                  0}
+                              </button>
+                            </div>
+                          </article>
+                        );
+                      }
+                    )}
                   </div>
                 )}
               </section>

@@ -6,7 +6,6 @@ import {
 } from "react";
 
 import { io } from "socket.io-client";
-
 import { useAuth } from "./AuthContext";
 
 const SocketContext = createContext(null);
@@ -15,8 +14,7 @@ export function SocketProvider({ children }) {
   const { user } = useAuth();
 
   const [socket, setSocket] = useState(null);
-  const [onlineUsers, setOnlineUsers] =
-    useState([]);
+  const [onlineUsers, setOnlineUsers] = useState([]);
 
   const userId = user?._id || user?.id;
 
@@ -28,17 +26,15 @@ export function SocketProvider({ children }) {
     }
 
     const newSocket = io(
-      "http://localhost:5000",
+      import.meta.env.VITE_SOCKET_URL ||
+        "http://localhost:5000",
       {
         transports: ["websocket", "polling"],
       }
     );
 
     newSocket.on("connect", () => {
-      console.log(
-        "Socket connected:",
-        newSocket.id
-      );
+      console.log("Socket connected:", newSocket.id);
 
       newSocket.emit(
         "addUser",
@@ -46,24 +42,18 @@ export function SocketProvider({ children }) {
       );
     });
 
-    newSocket.on(
-      "onlineUsers",
-      (users) => {
-        setOnlineUsers(
-          Array.isArray(users) ? users : []
-        );
-      }
-    );
+    newSocket.on("onlineUsers", (users) => {
+      setOnlineUsers(
+        Array.isArray(users) ? users : []
+      );
+    });
 
-    newSocket.on(
-      "connect_error",
-      (error) => {
-        console.error(
-          "Socket connection error:",
-          error.message
-        );
-      }
-    );
+    newSocket.on("connect_error", (error) => {
+      console.error(
+        "Socket connection error:",
+        error.message
+      );
+    });
 
     setSocket(newSocket);
 

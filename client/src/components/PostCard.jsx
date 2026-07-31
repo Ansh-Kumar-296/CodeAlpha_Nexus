@@ -16,7 +16,9 @@ import {
 import { useAuth } from "../context/AuthContext";
 import CommentSection from "./CommentSection";
 
-const SERVER_URL = "http://localhost:5000";
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  "http://localhost:5000";
 
 function PostCard({
   post,
@@ -55,15 +57,13 @@ function PostCard({
     postUserId?.toString() ===
     currentUserId?.toString();
 
-  const profileImageUrl =
-    post.user?.profileImage
-      ? `${SERVER_URL}${post.user.profileImage}`
-      : "";
+  const profileImageUrl = post.user?.profileImage
+  ? `${SERVER_URL}${post.user.profileImage}`
+  : "";
 
-  const postImageUrl =
-    post.image
-      ? `${SERVER_URL}${post.image}`
-      : "";
+const postImageUrl = post.image
+  ? `${SERVER_URL}${post.image}`
+  : "";
 
   const getPostTime = () => {
     if (!post.createdAt) {
